@@ -7,6 +7,7 @@ services:
       MYSQL_DATABASE: ${DB_NAME}
       MYSQL_USER: ${DB_USER}
       MYSQL_PASSWORD: ${DB_PASSWORD}
+    command: --port=${DB_PORT}
     volumes:
       - /home/volumes/glpi/mysql:/var/lib/mysql
     restart: always
@@ -25,15 +26,14 @@ services:
       LETSENCRYPT_HOST: ${LETSENCRYPT_HOST}
       LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL}
       GLPI_DB_HOST: glpi-db
-      GLPI_DB_PORT: 3306
+      GLPI_DB_PORT: ${DB_PORT}
       GLPI_DB_NAME: ${DB_NAME}
       GLPI_DB_USER: ${DB_USER}
       GLPI_DB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - /home/volumes/glpi/data:/var/glpi
-    # TODO: remover antes de subir em produção (lá o acesso é via nginx-proxy/VIRTUAL_HOST)
-    ports:
-      - "8080:80"
+    expose:
+      - "80"
     restart: always
     networks:
       - nginx-proxy
@@ -55,3 +55,4 @@ services:
 networks:
   nginx-proxy:
     external: true
+    name: nginx-proxy_default
