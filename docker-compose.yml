@@ -14,9 +14,7 @@ services:
       - nginx-proxy
 
   glpi-web:
-    build:
-      context: ./docker/php
-      dockerfile: Dockerfile
+    image: glpi/glpi:11.0.8
     container_name: glpi-web
     depends_on:
       - glpi-db
@@ -27,14 +25,15 @@ services:
       LETSENCRYPT_HOST: ${LETSENCRYPT_HOST}
       LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL}
       GLPI_DB_HOST: glpi-db
+      GLPI_DB_PORT: 3306
       GLPI_DB_NAME: ${DB_NAME}
       GLPI_DB_USER: ${DB_USER}
       GLPI_DB_PASSWORD: ${DB_PASSWORD}
-      REDIS_HOST: redis
-      MEMCACHED_HOST: memcached
     volumes:
-      - ../glpi/glpi:/var/www/html
-      - ../glpi/files:/var/www/html/files
+      - /home/volumes/glpi/data:/var/glpi
+    # TODO: remover antes de subir em produção (lá o acesso é via nginx-proxy/VIRTUAL_HOST)
+    ports:
+      - "8080:80"
     restart: always
     networks:
       - nginx-proxy
