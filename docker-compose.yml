@@ -35,10 +35,12 @@ services:
     volumes:
       - ../glpi/glpi:/var/www/html
       - ../glpi/files:/var/www/html/files
+      - ./php-custom.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
     restart: always
+    expose:
+      - "80"
     networks:
       - nginx-proxy
-
   redis:
     image: redis:alpine
     container_name: glpi-redis
